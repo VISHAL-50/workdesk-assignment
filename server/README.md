@@ -15,6 +15,25 @@ npm install
 npm run dev          # creates the database and tables, then starts on http://localhost:5000
 ```
 
+Then, with the server still running, open a second terminal and simulate the provider:
+
+```bash
+cd server
+npm run simulate
+```
+
+There is no real WhatsApp/Meta provider, so this script plays the provider's role. It creates a message and then calls the webhook the way a provider would. It sends, in order:
+
+1. `SENT`
+2. `READ` before `DELIVERED` (out of order)
+3. The late `DELIVERED`: the status stays `READ`, and `deliveredAt` is filled in
+4. A retry of the `READ` event (duplicate)
+5. The same `eventId` with different content (409)
+6. An event for an unknown `messageId` (404)
+7. An invalid payload (400)
+
+It then reads the message back as its own tenant and as another tenant (404), lists the conversation, and calls `/health`. Each response is printed to the terminal.
+
 `.env` settings:
 
 | Variable | Default | Purpose |
